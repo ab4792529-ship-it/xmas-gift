@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wesołych Świąt • Kochanie</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Great+Vibes&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #1a2a3a;
+      --bg-mid: #281624;
+      --bg-bot: #120c14;
+      --cream: #fff9f2;
+      --rose: #ff5d73;
+      --gold: #ffd166;
+      --mint: #52b788;
+      --ink: #251922;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 10%, var(--bg-top), var(--bg-mid) 55%, var(--bg-bot));
+      color: var(--cream);
+      font-family: 'Fredoka', sans-serif;
+      overflow-x: hidden;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    canvas#snow {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+    }
+
+    .music-fab {
+      position: fixed; left: 18px; top: 18px; z-index: 20;
+      background: rgba(255, 249, 242, 0.16);
+      color: var(--cream);
+      border: 2px solid rgba(255, 209, 102, 0.55);
+      backdrop-filter: blur(10px);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .ask-card {
+      position: relative; z-index: 5;
+      width: min(560px, 100%);
+      background: rgba(255, 249, 242, 0.12);
+      border: 2px solid rgba(255, 209, 102, 0.35);
+      backdrop-filter: blur(14px);
+      border-radius: 32px;
+      padding: 38px 26px;
+      text-align: center;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+    }
+    .ask-card h1 {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.5rem, 8vw, 4.1rem);
+      color: var(--gold);
+      line-height: 1.05;
+    }
+    .ask-card p { margin-top: 10px; opacity: 0.92; font-size: 1rem; }
+    .btn-area {
+      margin-top: 28px; display: flex; gap: 16px;
+      justify-content: center; align-items: center; flex-wrap: wrap; min-height: 76px;
+    }
+    .cute-btn {
+      border: 0; border-radius: 999px; padding: 13px 28px;
+      font-family: inherit; font-weight: 600; font-size: 1rem;
+      cursor: pointer; transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    #yesBtn {
+      background: linear-gradient(135deg, #ff758f, var(--rose));
+      color: #fff; box-shadow: 0 10px 26px rgba(255, 93, 115, 0.45);
+    }
+    #noBtn {
+      background: var(--cream); color: var(--ink);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .hub {
+      display: none; position: relative; z-index: 4;
+      width: min(920px, 100%);
+      padding: 18px 12px 68px;
+    }
+    .hub.active { display: block; animation: popIn 0.6s ease; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .hub-header { text-align: center; margin-bottom: 14px; }
+    .hub-header h2 {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.4rem, 7vw, 3.8rem);
+      color: var(--gold);
+    }
+    .hub-header p { opacity: 0.9; font-size: 0.98rem; }
+
+    .letter-fab {
+      position: fixed; right: 20px; bottom: 20px; z-index: 15;
+      display: flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, #ffe599, var(--gold));
+      color: var(--ink); border: 3px solid #fff9f2;
+      border-radius: 999px; padding: 12px 20px; font-weight: 600;
+      cursor: pointer; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+      animation: floatBob 2.8s ease-in-out infinite;
+    }
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .tree-scene {
+      position: relative;
+      width: min(440px, 100%);
+      height: 500px;
+      margin: 0 auto;
+    }
+    .star {
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+      font-size: 3rem; color: var(--gold);
+      filter: drop-shadow(0 0 16px rgba(255, 209, 102, 0.9));
+      animation: pulseStar 2s ease-in-out infinite alternate;
+      z-index: 4;
+    }
+    @keyframes pulseStar {
+      from { transform: translateX(-50%) scale(0.95) rotate(-5deg); }
+      to { transform: translateX(-50%) scale(1.12) rotate(5deg); }
+    }
+
+    .tier {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      width: 0; height: 0; border-style: solid;
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.35));
+    }
+    .tier-1 {
+      top: 58px;
+      border-width: 0 95px 125px 95px;
+      border-color: transparent transparent #2d6a4f transparent;
+    }
+    .tier-2 {
+      top: 148px;
+      border-width: 0 135px 155px 135px;
+      border-color: transparent transparent #40916c transparent;
+    }
+    .tier-3 {
+      top: 252px;
+      border-width: 0 178px 175px 178px;
+      border-color: transparent transparent #52b788 transparent;
+    }
+    .trunk {
+      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+      width: 68px; height: 72px; border-radius: 0 0 16px 16px;
+      background: linear-gradient(90deg, #5c3a21, #8d5b36);
+    }
+
+    .hang-btn {
+      position: absolute; z-index: 6;
+      transform-origin: top center;
+      border: 3px solid #fff9f2;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: inherit; font-weight: 600; font-size: 0.85rem;
+      color: #fff; cursor: pointer;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+      animation: swing 3.2s ease-in-out infinite;
+    }
+    .hang-btn::before {
+      content: ""; position: absolute; top: -18px; left: 50%;
+      width: 2px; height: 18px; background: rgba(255, 249, 242, 0.85);
+    }
+    .hang-btn:hover { filter: brightness(1.1); }
+    @keyframes swing {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(6deg); }
+    }
+
+    .b-photo1 { top: 145px; left: 32%; background: #ff5d73; animation-delay: 0s; }
+    .b-photo2 { top: 235px; left: 56%; background: #f77f00; animation-delay: 0.6s; }
+    .b-photo3 { top: 325px; left: 24%; background: #9b5de5; animation-delay: 1.1s; }
+    .b-song   { top: 350px; left: 55%; background: #e63946; animation-delay: 1.6s; }
+
+    .modal {
+      position: fixed; inset: 0; background: rgba(10, 8, 15, 0.78);
+      display: none; place-items: center; padding: 18px; z-index: 30;
+    }
+    .modal.open { display: grid; }
+    .box {
+      width: min(640px, 100%);
+      background: var(--cream); color: var(--ink);
+      border-radius: 28px; padding: 24px; text-align: center;
+      border: 4px solid #ffd6e0;
+      max-height: 88vh; overflow-y: auto;
+      animation: popIn 0.32s ease;
+    }
+    .photo-stage img {
+      width: 100%; max-height: 340px; object-fit: cover;
+      border-radius: 20px; margin-top: 12px;
+      animation: kenBurns 7s ease-in-out infinite alternate;
+    }
+    @keyframes kenBurns {
+      from { transform: scale(1) rotate(-1deg); }
+      to { transform: scale(1.06) rotate(1deg); }
+    }
+    .yt-wrap {
+      position: relative; width: 100%; padding-top: 56.25%;
+      margin-top: 14px; border-radius: 18px; overflow: hidden;
+      background: #000;
+    }
+    .yt-wrap iframe {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+    }
+
+    .letter-header {
+      display: flex; align-items: center; justify-content: center;
+      gap: 12px; flex-wrap: wrap;
+    }
+    .cat-wrap {
+      width: 78px; height: 64px;
+      display: grid; place-items: center;
+      animation: catBob 2.2s ease-in-out infinite;
+    }
+    @keyframes catBob {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-5px) rotate(2deg); }
+    }
+    .cat-ear-l, .cat-ear-r { transform-origin: center; }
+    .cat-ear-l { animation: earL 2.8s ease-in-out infinite; }
+    .cat-ear-r { animation: earR 2.8s ease-in-out infinite; }
+    @keyframes earL {
+      0%, 85%, 100% { transform: rotate(0deg); }
+      92% { transform: rotate(-10deg); }
+    }
+    @keyframes earR {
+      0%, 85%, 100% { transform: rotate(0deg); }
+      92% { transform: rotate(10deg); }
+    }
+    .cat-tail {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: tailWag 2.1s ease-in-out infinite;
+    }
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(-14deg); }
+      50% { transform: rotate(16deg); }
+    }
+    .cat-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: blink 4.2s infinite;
+    }
+    @keyframes blink {
+      0%, 94%, 100% { transform: scaleY(1); }
+      97% { transform: scaleY(0.1); }
+    }
+
+    .letter-paper {
+      margin-top: 14px; text-align: left; line-height: 1.82;
+      font-size: 1.02rem; background: #fff0f5; padding: 20px;
+      border-radius: 18px; white-space: pre-line; min-height: 140px;
+    }
+    .close-btn {
+      margin-top: 16px; background: var(--ink); color: #fff;
+      border: 0; border-radius: 999px; padding: 10px 24px;
+      font-family: inherit; font-weight: 600; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+
+  <button class="music-fab" id="musicToggle">🎶 Cozy Chime: OFF</button>
+
+  <main class="ask-card" id="askScreen">
+    <h1>Will you be my Christmas wish, Kochanie?</h1>
+    <p>From your potato across the miles — tumse pyar hai.</p>
+    <div class="btn-area">
+      <button class="cute-btn" id="yesBtn">YES (Tak!)</button>
+      <button class="cute-btn" id="noBtn">NO (Nie)</button>
+    </div>
+  </main>
+
+  <section class="hub" id="hubScreen">
+    <div class="hub-header">
+      <h2>Wesołych Świąt, pancake</h2>
+      <p>Tap the hanging buttons on the tree • tumse pyar hai</p>
+    </div>
+
+    <div class="tree-scene">
+      <div class="star">★</div>
+      <div class="tier tier-1"></div>
+      <div class="tier tier-2"></div>
+      <div class="tier tier-3"></div>
+      <div class="trunk"></div>
+
+      <button class="hang-btn b-photo1" data-photo="./photos/pic1.jpg" data-caption="My favorite smile, Kotku">📸 my fav 1</button>
+      <button class="hang-btn b-photo2" data-photo="./photos/pic2.jpg" data-caption="Cozy late talks">✨ my bibi</button>
+      <button class="hang-btn b-photo3" data-photo="./photos/pic3.jpg" data-caption="Us, always • tumse pyar hai">🥔 us</button>
+      <button class="hang-btn b-song" id="openSong">🎵 Our Song</button>
+    </div>
+  </section>
+
+  <button class="letter-fab" id="openLetter" style="display:none;">💌 Love Letter</button>
+
+  <div class="modal" id="photoModal">
+    <div class="box photo-stage">
+      <h3 id="photoTitle">Memory</h3>
+      <img id="photoImg" src="./photos/pic1.jpg" alt="Memory" />
+      <p id="photoCap" style="margin-top:10px;opacity:.85;"></p>
+      <button class="close-btn" data-close>Close</button>
+    </div>
+  </div>
+
+  <div class="modal" id="songModal">
+    <div class="box">
+      <h3>🎵 Our Song</h3>
+      <div class="yt-wrap">
+        <iframe
+          id="ytFrame"
+          src="https://www.youtube.com/embed/gset79KMmt0?rel=0"
+          title="Our Christmas Song"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <button class="close-btn" data-close>Close</button>
+    </div>
+  </div>
+
+  <div class="modal" id="letterModal">
+    <div class="box">
+      <div class="letter-header">
+        <div class="cat-wrap" aria-hidden="true">
+          <svg viewBox="0 0 110 80" width="78" height="64">
+            <path class="cat-tail" d="M78 58 Q102 52 100 32" fill="none" stroke="#ff9aa2" stroke-width="7" stroke-linecap="round" />
+            <ellipse cx="56" cy="56" rx="24" ry="17" fill="#ffb3c1" />
+            <polygon class="cat-ear-l" points="35,28 31,9 48,22" fill="#ff8fa3" />
+            <polygon class="cat-ear-r" points="73,28 77,9 60,22" fill="#ff8fa3" />
+            <circle cx="54" cy="36" r="21" fill="#ffc2d1" />
+            <circle class="cat-eye" cx="46" cy="35" r="3" fill="#251922" />
+            <circle class="cat-eye" cx="62" cy="35" r="3" fill="#251922" />
+            <circle cx="40" cy="40" r="3.6" fill="#ff5d73" opacity="0.45" />
+            <circle cx="68" cy="40" r="3.6" fill="#ff5d73" opacity="0.45" />
+            <polygon points="54,39 51,43 57,43" fill="#ff5d73" />
+            <path d="M48 46 Q54 51 60 46" fill="none" stroke="#251922" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <h3 style="font-family:'Great Vibes',cursive;font-size:2.4rem;color:var(--rose);">For You, My Love ❤️</h3>
+      </div>
+      <div class="letter-paper" id="letterBox"></div>
+      <button class="close-btn" data-close>Close</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('snow');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+    function resize() { W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+    addEventListener('resize', resize); resize();
+
+    const flakes = Array.from({ length: 95 }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: 1.5 + Math.random() * 3, s: 0.7 + Math.random() * 1.5,
+      drift: (Math.random() - 0.5) * 0.7
+    }));
+    (function drawSnow() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      for (const f of flakes) {
+        f.y += f.s; f.x += f.drift;
+        if (f.y > H) { f.y = -8; f.x = Math.random() * W; }
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+      }
+      requestAnimationFrame(drawSnow);
+    })();
+
+    let audioCtx = null, chimeTimer = null, chimeOn = false;
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+    function playTic() {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(920, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.045);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.055);
+    }
+    function playChimeNote(freq) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.4);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 1.45);
+    }
+
+    const musicToggle = document.getElementById('musicToggle');
+    const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46];
+    let noteIdx = 0;
+    musicToggle.addEventListener('click', () => {
+      ensureAudio();
+      chimeOn = !chimeOn;
+      if (chimeOn) {
+        musicToggle.textContent = '🎶 Cozy Chime: ON';
+        playChimeNote(melody[noteIdx++ % melody.length]);
+        chimeTimer = setInterval(() => playChimeNote(melody[noteIdx++ % melody.length]), 1250);
+      } else {
+        musicToggle.textContent = '🎶 Cozy Chime: OFF';
+        clearInterval(chimeTimer);
+      }
+    });
+
+    let noCount = 0;
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    function dodge() {
+      playTic();
+      noCount++;
+      yesBtn.style.transform = `scale(${Math.min(1.9, 1 + noCount * 0.16)})`;
+      noBtn.style.transform = `translate(${(Math.random() - 0.5) * 110}px, ${(Math.random() - 0.5) * 40}px) scale(${Math.max(0.55, 1 - noCount * 0.08)})`;
+      noBtn.textContent = ['Naprawdę?', 'Try again', 'Nie!', 'Nice try'][noCount % 4];
+    }
+    noBtn.addEventListener('click', dodge);
+
+    yesBtn.addEventListener('click', () => {
+      playChimeNote(783.99);
+      document.getElementById('askScreen').style.display = 'none';
+      document.getElementById('hubScreen').classList.add('active');
+      document.getElementById('openLetter').style.display = 'flex';
+    });
+
+    const photoModal = document.getElementById('photoModal');
+    document.querySelectorAll('.hang-btn[data-photo]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('photoTitle').textContent = btn.textContent.trim();
+        document.getElementById('photoImg').src = btn.dataset.photo;
+        document.getElementById('photoCap').textContent = btn.dataset.caption;
+        photoModal.classList.add('open');
+      });
+    });
+
+    const songModal = document.getElementById('songModal');
+    const ytFrame = document.getElementById('ytFrame');
+    const baseYtSrc = ytFrame.src;
+    document.getElementById('openSong').addEventListener('click', () => {
+      if (chimeOn) musicToggle.click();
+      ytFrame.src = baseYtSrc + (baseYtSrc.includes('?') ? '&' : '?') + 'autoplay=1';
+      songModal.classList.add('open');
+    });
+
+    const letterModal = document.getElementById('letterModal');
+    const letterText = `For You, My Love ❤️
+
+Wesołych Świąt, Kochanie. 🎄❤️
+
+Merry Christmas, my Baby.
+
+I don't think a single letter could ever hold everything I'd want to tell you, but I still want to try.
+
+Sometimes I think about how unexpectedly you became such an important part of my everyday life. Somewhere between our random conversations, silly arguments, endless teasing, little jokes and those moments when neither of us really knows what to say, you became someone I look forward to hearing from every single day.
+
+And I love all those little things about us.
+
+I love your Nuuu, your dramatic reactions, your unexpected questions, your playful threats and the way you somehow turn even the simplest conversation into a little adventure. I love how you can be so stubborn one moment and incredibly sweet the next. I love your sense of humour, your stories, and how you share even the smallest details of your day with me.
+
+I especially love your voice notes. You probably don't realise how much those little messages mean to me. Your voice, your laughter, your shy chuckles, the random Hindi words you try to understand, and the way you say my name — they're all little pieces of you that make the distance feel less distant.
+
+And speaking of distance…
+
+Sometimes it feels unfair that we have so many things to share but so many miles between us. I wish we could share ordinary moments in person: sitting together, having something nice to eat, laughing over something completely stupid, watching a movie, or simply enjoying a quiet evening without having to worry about time zones or internet connections.
+
+But even across all those miles, you've made so many ordinary days feel special.
+
+You've taught me that affection doesn't always need grand gestures. Sometimes it's a simple "Have you eaten?", a good morning message, a little reminder to take care of myself, a random voice note, or someone remembering a tiny detail from a conversation weeks ago.
+
+And I hope you know that I notice those things. I appreciate them more than I probably manage to express.
+
+I want to keep discovering more of you — your dreams, your favourite little things, the places you want to visit, the things that make you laugh until you can't speak, and even the random stories that begin with "You won't believe it…" 😂
+
+I want to hear about your successes, celebrate your little victories, listen when you need to talk, and make space for the days when you don't feel like saying much at all. You don't have to be cheerful or have everything figured out to be appreciated.
+
+And I hope I can keep showing you more of myself too. Even the awkward, shy, occasionally sleepy potato version of me. Especially that one. 😂
+
+Thank you for being part of my life, for your patience, your kindness, your humour, and all the little ways you make our conversations feel like ours.
+
+Thank you for calling me your Jonny, your Bear, your Bibi, your Specialist and your favourite potato. I don't think you understand how much I treasure those silly little names.
+
+And yes, I still owe you voice notes. I know. The administration will never let me forget. 😭❤️
+
+A little something from my heart:
+
+If miles could speak, they'd tell you my story,
+Of quiet little moments, and memories full of glory.
+If stars could carry every word I cannot say,
+They'd bring a thousand "I love yous" to you every day.
+
+No winter is too cold, no distance too wide,
+When someone becomes a beautiful part of your life.
+And if I could make one wish beneath the Christmas light,
+It would be for more little moments with you in my life.
+
+Baby, I don't know exactly what the future has written for us, but I know there are so many beautiful things I'd love for us to experience. New memories, new places, shared meals, silly traditions, our first proper Christmas together, and all those ordinary days that might become our favourite memories.
+
+I hope this Christmas brings you warmth, peace, laughter, and all the little things that make your heart happy. I hope you feel appreciated, loved and reminded of how much you mean to the people around you.
+
+And whenever you open this little website, I hope it reminds you that somewhere, many miles away, there's a certain potato who is thinking of you and feeling incredibly lucky to have met you.
+
+Wesołych Świąt, moja Kochana.
+
+I love you, Baby. ❤️
+
+Na zawsze Twój,
+Your Jonny. ❤️`;
+
+    let timer;
+    document.getElementById('openLetter').addEventListener('click', () => {
+      clearInterval(timer);
+      const box = document.getElementById('letterBox');
+      box.textContent = '';
+      let i = 0;
+      timer = setInterval(() => {
+        box.textContent += letterText[i++];
+        if (i >= letterText.length) clearInterval(timer);
+      }, 14);
+      letterModal.classList.add('open');
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const modal = btn.closest('.modal');
+        modal.classList.remove('open');
+        if (modal.id === 'songModal') ytFrame.src = baseYtSrc;
+      });
+    });
+  </script>
+</body>
+</html>
